@@ -13,7 +13,7 @@ Or for `pipx`:
 pipx install .
 ```
 
-## Authentication (PITA Workflow)
+## Authentication (Master Token Auth workflow)
 
 Google Keep API access via `gkeepapi` requires a Master Token. To obtain it, use the `login` command:
 

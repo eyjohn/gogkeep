@@ -21,7 +21,7 @@ def save_master_token(token):
 
 
 def login_flow(email):
-    click.echo("--- Google Keep Authentication (PITA Flow) ---")
+    click.echo("--- Google Keep Authentication (Master Token Auth workflow) ---")
     click.echo("1. Visit https://accounts.google.com/EmbeddedSetup in your browser.")
     click.echo("2. Log in to your Google account.")
     click.echo("3. Open Developer Tools (F12) -> Application/Storage -> Cookies.")
