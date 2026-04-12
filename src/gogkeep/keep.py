@@ -6,7 +6,7 @@ from .auth import get_master_token
 
 
 def get_keep(email):
-    master_token = get_master_token()
+    master_token = get_master_token(email)
     if not master_token:
         raise Exception("No master token found. Run 'gogkeep login' first.")
 

@@ -12,7 +12,9 @@ dependencies = [
     "gpsoauth",
     "click",
     "tabulate",
-    "python-dateutil"
+    "python-dateutil",
+    "keyring",
+    "cryptography"
 ]
 requires-python = ">=3.12"
 

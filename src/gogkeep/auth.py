@@ -1,24 +1,58 @@
 import os
+import base64
+import hashlib
 
 import click
 import gpsoauth
+import keyring
+from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-DEFAULT_CREDS_PATH = os.path.expanduser("REDACTED_CREDS_DIR/google_oauth_master_token")
+SERVICE_NAME = "gogkeep"
 
+def _derive_key(password: str, salt: bytes) -> bytes:
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=100000,
+    )
+    return base64.urlsafe_b64encode(kdf.derive(password.encode()))
 
-def get_master_token():
-    if not os.path.exists(DEFAULT_CREDS_PATH):
+def get_master_token(email: str):
+    password_env = os.environ.get("GOG_KEYRING_PASSWORD")
+    stored_value = keyring.get_password(SERVICE_NAME, email)
+    
+    if not stored_value:
         return None
-    with open(DEFAULT_CREDS_PATH) as f:
-        return f.read().strip()
 
+    if password_env:
+        try:
+            salt_hex, encrypted_token_b64 = stored_value.split(":", 1)
+            salt = bytes.fromhex(salt_hex)
+            key = _derive_key(password_env, salt)
+            f = Fernet(key)
+            return f.decrypt(encrypted_token_b64.encode()).decode()
+        except Exception as e:
+            click.echo(f"Error decrypting master token: {e}")
+            return None
+    
+    return stored_value
 
-def save_master_token(token):
-    os.makedirs(os.path.dirname(DEFAULT_CREDS_PATH), exist_ok=True)
-    with open(DEFAULT_CREDS_PATH, "w") as f:
-        f.write(token)
-    os.chmod(DEFAULT_CREDS_PATH, 0o600)
+def save_master_token(email: str, token: str):
+    password_env = os.environ.get("GOG_KEYRING_PASSWORD")
+    
+    if password_env:
+        salt = os.urandom(16)
+        key = _derive_key(password_env, salt)
+        f = Fernet(key)
+        encrypted_token = f.encrypt(token.encode()).decode()
+        stored_value = f"{salt.hex()}:{encrypted_token}"
+    else:
+        stored_value = token
 
+    keyring.set_password(SERVICE_NAME, email, stored_value)
 
 def login_flow(email):
     click.echo("--- Google Keep Authentication (Master Token Auth workflow) ---")
@@ -42,8 +76,8 @@ def login_flow(email):
         response = gpsoauth.exchange_token(email, oauth_token, android_id)
         if "Token" in response:
             master_token = response["Token"]
-            save_master_token(master_token)
-            click.echo(f"Successfully saved Master Token to {DEFAULT_CREDS_PATH}")
+            save_master_token(email, master_token)
+            click.echo(f"Successfully saved Master Token in keyring for {email}")
             return master_token
         else:
             click.echo("Failed to exchange token. Response from Google:")
