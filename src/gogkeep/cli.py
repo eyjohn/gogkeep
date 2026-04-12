@@ -9,9 +9,21 @@ from .auth import login_flow
 from .keep import create_note, delete_note, get_keep, get_note, list_notes, search_notes
 
 
+def resolve_account(account):
+    final_account = account or os.getenv("GOG_ACCOUNT")
+    if not final_account:
+        try:
+            import keyring
+            from .auth import SERVICE_NAME
+            final_account = keyring.get_password(SERVICE_NAME, "last_used")
+        except Exception:
+            final_account = None
+    return final_account
+
+
 class RootFlags:
-    def __init__(self, account=None, output_json=False, plain=False, verbose=False, dry_run=False):
-        self.account = account or os.getenv("GOG_ACCOUNT")
+    def __init__(self, account, output_json=False, plain=False, verbose=False, dry_run=False):
+        self.account = account
         self.output_json = output_json
         self.plain = plain
         self.verbose = verbose
@@ -27,7 +39,8 @@ class RootFlags:
 @click.pass_context
 def main(ctx, account, output_json, plain, verbose, dry_run):
     """Google Keep CLI matching gog style."""
-    ctx.obj = RootFlags(account, output_json, plain, verbose, dry_run)
+    final_account = resolve_account(account)
+    ctx.obj = RootFlags(final_account, output_json, plain, verbose, dry_run)
 
 
 @main.command()

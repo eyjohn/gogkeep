@@ -53,6 +53,8 @@ def save_master_token(email: str, token: str):
         stored_value = token
 
     keyring.set_password(SERVICE_NAME, email, stored_value)
+    # Also save this email as the last used account
+    keyring.set_password(SERVICE_NAME, "last_used", email)
 
 def login_flow(email):
     click.echo("--- Google Keep Authentication (Master Token Auth workflow) ---")
