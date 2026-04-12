@@ -10,12 +10,12 @@ from .keep import create_note, delete_note, get_keep, get_note, list_notes, sear
 
 
 def resolve_account(account):
-    final_account = account or os.getenv("GOG_ACCOUNT")
+    final_account = account or os.getenv("GOGKEEP_ACCOUNT")
     if not final_account:
         try:
-            import keyring
-            from .auth import SERVICE_NAME
-            final_account = keyring.get_password(SERVICE_NAME, "last_used")
+            from .store import get_default_account
+
+            final_account = get_default_account("default")
         except Exception:
             final_account = None
     return final_account
@@ -47,9 +47,6 @@ def main(ctx, account, output_json, plain, verbose, dry_run):
 @click.pass_obj
 def login(root_flags):
     """Obtain a Master Token for Keep API access."""
-    if not root_flags.account:
-        click.echo("Error: --account is required for login.", err=True)
-        sys.exit(1)
     login_flow(root_flags.account)
 
 

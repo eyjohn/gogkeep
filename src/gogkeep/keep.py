@@ -20,7 +20,7 @@ def get_keep(email):
         keep.authenticate(email, master_token, device_id=android_id)
         return keep
     except gkeepapi.exception.LoginException as e:
-        raise Exception(f"Login failed: {e}. You may need to run 'gogkeep login' again.")
+        raise Exception(f"Login failed: {e}. You may need to run 'gogkeep login' again.") from e
 
 
 def list_notes(keep, max_results=100):
