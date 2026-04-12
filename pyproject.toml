@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gogkeep"
+version = "0.1.0"
+description = "CLI interface for Google Keep matching gog style"
+authors = [{ name = "John", email = "john@example.com" }]
+dependencies = [
+    "gkeepapi",
+    "gpsoauth",
+    "click",
+    "tabulate",
+    "python-dateutil"
+]
+requires-python = ">=3.12"
+
+[project.scripts]
+gogkeep = "gogkeep.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B", "SIM", "N", "RUF"]

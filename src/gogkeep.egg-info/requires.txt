@@ -1,0 +1,5 @@
+gkeepapi
+gpsoauth
+click
+tabulate
+python-dateutil

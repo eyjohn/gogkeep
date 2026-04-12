@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+src/gogkeep/__init__.py
+src/gogkeep/__main__.py
+src/gogkeep/auth.py
+src/gogkeep/cli.py
+src/gogkeep/keep.py
+src/gogkeep.egg-info/PKG-INFO
+src/gogkeep.egg-info/SOURCES.txt
+src/gogkeep.egg-info/dependency_links.txt
+src/gogkeep.egg-info/entry_points.txt
+src/gogkeep.egg-info/requires.txt
+src/gogkeep.egg-info/top_level.txt
+tests/test_cli.py
