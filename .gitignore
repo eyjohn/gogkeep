@@ -1,0 +1,11 @@
+# Creds/Secrets
+*.json
+*.p12
+*.pem
+.env
+.secrets
+__pycache__/
+*.py[cod]
+*.class
+.venv
+venv/
