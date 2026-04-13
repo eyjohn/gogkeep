@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "gogkeep"
 version = "0.1.0"
 description = "CLI interface for Google Keep matching gog style"
-authors = [{ name = "John", email = "john@example.com" }]
+authors = [{ name = "Evgeny Yakimov", email = "john.yakimov@gmail.com" }]
 dependencies = [
     "gkeepapi",
     "gpsoauth",
