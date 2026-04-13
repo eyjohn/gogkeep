@@ -4,13 +4,24 @@ Google Keep CLI matching the style and interface of [gogcli](https://github.com/
 
 ## Installation
 
+### From PyPI
+```bash
+pip install gogkeep
+```
+
+### From GitHub
+```bash
+pip install git+https://github.com/john/gogkeep.git
+```
+
+### Local Development
 ```bash
 pip install .
 ```
 
 Or for `pipx`:
 ```bash
-pipx install .
+pipx install gogkeep
 ```
 
 ## Authentication (Master Token Auth workflow)
