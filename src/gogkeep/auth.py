@@ -26,16 +26,21 @@ def login_flow(email: str | None = None):
     chrome_path = find_chrome()
 
     if chrome_path:
-        click.echo(f"Found compatible browser: {chrome_path}")
-        click.echo("Launching browser... Please log in to your Google account.")
-        discovered_email, oauth_token = get_auth_info_via_browser()
-        if oauth_token:
-            click.echo("Successfully extracted token from browser.")
-            if discovered_email:
-                click.echo(f"Detected account: {discovered_email}")
-                email = discovered_email
-        else:
-            click.echo("Failed to extract token automatically.")
+        click.echo(f"Launching browser: {chrome_path}")
+        click.echo("Please log in. Press Ctrl+C to skip to manual fallback.")
+        try:
+            discovered_email, oauth_token = get_auth_info_via_browser()
+            if oauth_token:
+                click.echo("Successfully extracted token from browser.")
+                if discovered_email:
+                    click.echo(f"Detected account: {discovered_email}")
+                    email = discovered_email
+            else:
+                click.echo("Failed to extract token automatically.")
+        except KeyboardInterrupt:
+            click.echo("\n[!] User skipped to manual fallback.")
+    else:
+        click.echo("[!] No compatible browser found for automated login.")
 
     if not oauth_token:
         click.echo("Manual fallback initialization...")
