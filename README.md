@@ -23,7 +23,7 @@ pipx install gogkeep
 ```bash
 gogkeep login
 ```
-This automatically launches an isolated browser. Log in, and `gogkeep` will capture the token. **Press `Ctrl+C` at any time to skip to manual cookie extraction.**
+This automatically launches an isolated browser. Log in, and `gogkeep` will capture the token. Press `Ctrl+C` at any time to skip to manual cookie extraction.
 
 > [!NOTE]
 > This approach is based on the [alternative flow for gpsoauth](https://gist.github.com/julianpitt/94774e74d36a46f9ec10ddce13cfd423) by julianpitt.
