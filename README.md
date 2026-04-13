@@ -76,7 +76,8 @@ Attachment names follow the format `notes/<note_id>/attachments/<attachment_id>`
 - **Linux**: Secret Service (D-Bus)
 - **Fallback**: Encrypted file in `~/.config/gogkeep/`
 
-You can force a specific backend or directory using environment variables:
-- `GOGKEEP_KEYRING_BACKEND`: `auto`, `keychain`, `file`
+You can force specific behavior using environment variables:
+- `GOGKEEP_ACCOUNT`: Default account email.
+- `GOGKEEP_KEYRING_BACKEND`: `auto`, `keychain`, `file`, or `secret-service`.
 - `GOGKEEP_KEYRING_PATH`: Custom path for the encrypted file backend.
 - `GOGKEEP_KEYRING_PASSWORD`: Password for the encrypted file (if not in a TTY).
