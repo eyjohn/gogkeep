@@ -27,16 +27,15 @@ def login_flow(email: str | None = None):
 
     if chrome_path:
         click.echo(f"Found compatible browser: {chrome_path}")
-        if click.confirm("Attempt to automate token extraction via browser?"):
-            click.echo("Launching browser... Please log in to your Google account.")
-            discovered_email, oauth_token = get_auth_info_via_browser()
-            if oauth_token:
-                click.echo("Successfully extracted token from browser.")
-                if discovered_email:
-                    click.echo(f"Detected account: {discovered_email}")
-                    email = discovered_email
-            else:
-                click.echo("Failed to extract token automatically.")
+        click.echo("Launching browser... Please log in to your Google account.")
+        discovered_email, oauth_token = get_auth_info_via_browser()
+        if oauth_token:
+            click.echo("Successfully extracted token from browser.")
+            if discovered_email:
+                click.echo(f"Detected account: {discovered_email}")
+                email = discovered_email
+        else:
+            click.echo("Failed to extract token automatically.")
 
     if not oauth_token:
         click.echo("Manual fallback initialization...")

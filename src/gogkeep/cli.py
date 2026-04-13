@@ -39,8 +39,7 @@ class RootFlags:
 @click.pass_context
 def main(ctx, account, output_json, plain, verbose, dry_run):
     """Google Keep CLI matching gog style."""
-    final_account = resolve_account(account)
-    ctx.obj = RootFlags(final_account, output_json, plain, verbose, dry_run)
+    ctx.obj = RootFlags(account, output_json, plain, verbose, dry_run)
 
 
 @main.command()
@@ -106,12 +105,13 @@ def print_notes(notes, output_json, plain):
 @click.pass_obj
 def list_cmd(root_flags, limit):
     """List notes."""
-    if not root_flags.account:
+    account = resolve_account(root_flags.account)
+    if not account:
         click.echo("Error: --account is required.", err=True)
         sys.exit(1)
 
     try:
-        keep = get_keep(root_flags.account)
+        keep = get_keep(account)
         notes = list_notes(keep, max_results=limit)
         print_notes(notes, root_flags.output_json, root_flags.plain)
     except Exception as e:
@@ -124,12 +124,13 @@ def list_cmd(root_flags, limit):
 @click.pass_obj
 def search(root_flags, query):
     """Search notes by text."""
-    if not root_flags.account:
+    account = resolve_account(root_flags.account)
+    if not account:
         click.echo("Error: --account is required.", err=True)
         sys.exit(1)
 
     try:
-        keep = get_keep(root_flags.account)
+        keep = get_keep(account)
         notes = search_notes(keep, query)
         print_notes(notes, root_flags.output_json, root_flags.plain)
     except Exception as e:
@@ -142,12 +143,13 @@ def search(root_flags, query):
 @click.pass_obj
 def get(root_flags, note_id):
     """Get a note's details."""
-    if not root_flags.account:
+    account = resolve_account(root_flags.account)
+    if not account:
         click.echo("Error: --account is required.", err=True)
         sys.exit(1)
 
     try:
-        keep = get_keep(root_flags.account)
+        keep = get_keep(account)
         note = get_note(keep, note_id)
         if not note:
             click.echo(f"Note not found: {note_id}", err=True)
@@ -212,8 +214,9 @@ def get(root_flags, note_id):
 @click.pass_obj
 def create(root_flags, title, text, items):
     """Create a new note."""
-    if not root_flags.account:
-        click.echo("Error: --account is required for login.", err=True)
+    account = resolve_account(root_flags.account)
+    if not account:
+        click.echo("Error: --account is required.", err=True)
         sys.exit(1)
 
     if not text and not items:
@@ -221,7 +224,7 @@ def create(root_flags, title, text, items):
         sys.exit(1)
 
     try:
-        keep = get_keep(root_flags.account)
+        keep = get_keep(account)
         note = create_note(keep, title or "", text=text, items=items)
         if root_flags.output_json:
             click.echo(
@@ -249,12 +252,13 @@ def create(root_flags, title, text, items):
 @click.pass_obj
 def delete(root_flags, note_id):
     """Delete a note."""
-    if not root_flags.account:
+    account = resolve_account(root_flags.account)
+    if not account:
         click.echo("Error: --account is required.", err=True)
         sys.exit(1)
 
     try:
-        keep = get_keep(root_flags.account)
+        keep = get_keep(account)
         if delete_note(keep, note_id):
             if root_flags.output_json:
                 click.echo(json.dumps({"deleted": True, "name": f"notes/{note_id}"}))
@@ -275,7 +279,8 @@ def delete(root_flags, note_id):
 @click.pass_obj
 def attachment(root_flags, attachment_name, out):
     """Download an attachment."""
-    if not root_flags.account:
+    account = resolve_account(root_flags.account)
+    if not account:
         click.echo("Error: --account is required.", err=True)
         sys.exit(1)
 
@@ -285,7 +290,7 @@ def attachment(root_flags, attachment_name, out):
         out_path = parts[-1]
 
     try:
-        keep = get_keep(root_flags.account)
+        keep = get_keep(account)
         from .keep import download_attachment
 
         bytes_written = download_attachment(keep, attachment_name, out_path)

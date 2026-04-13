@@ -1,6 +1,6 @@
 # gogkeep
 
-Google Keep CLI matching the style and interface of [gogcli](https://github.com/steipete/gogcli).
+`gogkeep` is a Google Keep CLI matching the [gogcli](https://github.com/steipete/gogcli) interface. It enables access for personal Gmail accounts, bypassing the "Workspace-only" restriction of the official Keep API.
 
 ## Installation
 
@@ -9,37 +9,24 @@ Google Keep CLI matching the style and interface of [gogcli](https://github.com/
 pip install gogkeep
 ```
 
-### From GitHub
-```bash
-pip install git+https://github.com/john/gogkeep.git
-```
-
-### Local Development
-```bash
-pip install .
-```
-
-Or for `pipx`:
+### Via pipx
 ```bash
 pipx install gogkeep
 ```
 
-## Authentication (Master Token Auth workflow)
+## Authentication
 
-Google Keep API access via `gkeepapi` requires a Master Token. To obtain it, use the `login` command:
+`gogkeep` automates Master Token extraction using the Chrome DevTools Protocol (CDP), removing the need for manual cookie surfing.
+
+### Login
 
 ```bash
-gogkeep login --account your-email@gmail.com
+gogkeep login
 ```
+This launches an isolated browser. Log in, and `gogkeep` will automatically capture the token and save it to your OS keyring. You can optionally specify `--account` if you want to skip discovery or use a specific email.
 
-Follow the instructions:
-1. Visit [https://accounts.google.com/EmbeddedSetup](https://accounts.google.com/EmbeddedSetup) in your browser.
-2. Log in to your Google account.
-3. Open Developer Tools (F12) -> Application/Storage -> Cookies.
-4. Find the `oauth_token` cookie (it starts with `oauth2_4/`).
-5. Copy its value and paste it into the prompt.
-
-The Master Token will be saved to `REDACTED_CREDS_DIR/google_oauth_master_token` for future use.
+> [!NOTE]
+> This approach is based on the [alternative flow for gpsoauth](https://gist.github.com/julianpitt/94774e74d36a46f9ec10ddce13cfd423) by julianpitt.
 
 ## Usage
 
@@ -47,37 +34,49 @@ The Master Token will be saved to `REDACTED_CREDS_DIR/google_oauth_master_token`
 - `-a, --account EMAIL`: Set the account email (also can be set via `GOG_ACCOUNT` env var).
 - `-j, --json`: Output as JSON.
 - `-p, --plain`: Output as tab-separated values.
-- `-n, --dry-run`: Do not make changes (mostly for `create` and `delete`).
+- `-n, --dry-run`: Do not make changes.
 
 ### Commands
 
 #### List Notes
 ```bash
-gogkeep list --account your-email@gmail.com
+gogkeep list
 ```
 
 #### Get Note
 ```bash
-gogkeep get <note_id> --account your-email@gmail.com
+gogkeep get <note_id>
 ```
 
 #### Search Notes
 ```bash
-gogkeep search "query text" --account your-email@gmail.com
+gogkeep search "query text"
 ```
 
 #### Create Note
 ```bash
-gogkeep create --title "My Title" --text "My body text" --account your-email@gmail.com
+gogkeep create --title "My Title" --text "My body text"
 ```
 
 #### Delete Note
 ```bash
-gogkeep delete <note_id> --account your-email@gmail.com
+gogkeep delete <note_id>
 ```
 
 #### Download Attachment
 ```bash
-gogkeep attachment <attachment_name> --out local_filename.jpg --account your-email@gmail.com
+gogkeep attachment <attachment_name> --out local_filename.jpg
 ```
-Attachment names are in the format `notes/<note_id>/attachments/<attachment_id>`.
+Attachment names follow the format `notes/<note_id>/attachments/<attachment_id>`.
+
+## Keyring Storage
+
+`gogkeep` securely stores your Master Token using the system keyring:
+- **macOS**: Keychain
+- **Linux**: Secret Service (D-Bus)
+- **Fallback**: Encrypted file in `~/.config/gogkeep/`
+
+You can force a specific backend or directory using environment variables:
+- `GOGKEEP_KEYRING_BACKEND`: `auto`, `keychain`, `file`
+- `GOGKEEP_KEYRING_PATH`: Custom path for the encrypted file backend.
+- `GOGKEEP_KEYRING_PASSWORD`: Password for the encrypted file (if not in a TTY).
