@@ -7,7 +7,6 @@ name = "gogkeep"
 version = "0.1.0"
 description = "CLI interface for Google Keep matching gog style"
 authors = [{ name = "John", email = "john@example.com" }]
-repository = "https://github.com/john/gogkeep"
 dependencies = [
     "gkeepapi",
     "gpsoauth",
@@ -20,6 +19,9 @@ dependencies = [
     "websockets>=16.0",
 ]
 requires-python = ">=3.12"
+
+[project.urls]
+Repository = "https://github.com/eyjohn/gogkeep"
 
 [project.scripts]
 gogkeep = "gogkeep.cli:main"
