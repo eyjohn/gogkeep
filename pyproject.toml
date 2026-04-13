@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gogkeep"
-version = "0.2.0"
+version = "0.2.1"
 description = "CLI interface for Google Keep matching gog style"
+readme = "README.md"
 authors = [{ name = "Evgeny Yakimov", email = "john.yakimov@gmail.com" }]
 dependencies = [
     "gkeepapi",
