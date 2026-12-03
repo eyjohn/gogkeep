@@ -58,6 +58,15 @@ gogkeep search "query text"
 gogkeep create --title "My Title" --text "My body text"
 ```
 
+#### Update Note
+```bash
+gogkeep update <note_id> --title "New title" --text "New body"
+gogkeep --dry-run update <note_id> --text "Preview only"
+```
+
+Omitted fields are left unchanged. Pass an empty string to clear a field.
+Checklists can be renamed, but `--text` is only available for text notes.
+
 #### Delete Note
 ```bash
 gogkeep delete <note_id>

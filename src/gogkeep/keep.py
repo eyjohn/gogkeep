@@ -63,6 +63,21 @@ def create_note(keep, title, text=None, items=None):
     return note
 
 
+def update_note(keep, note_id, *, title, text, dry_run=False):
+    note = get_note(keep, note_id)
+    if note is None or note.trashed:
+        raise ValueError(f'Note not found: {note_id}')
+    if text is not None and isinstance(note, gkeepapi.node.List):
+        raise ValueError('--text cannot be used on a checklist')
+    if not dry_run:
+        if title is not None:
+            note.title = title
+        if text is not None:
+            note.text = text
+        keep.sync()
+    return note
+
+
 def delete_note(keep, note_id):
     note = keep.get(note_id)
     if note:

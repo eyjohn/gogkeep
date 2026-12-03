@@ -6,7 +6,7 @@ import click
 from tabulate import tabulate
 
 from .auth import login_flow
-from .keep import create_note, delete_note, get_keep, get_note, list_notes, search_notes
+from .keep import create_note, delete_note, get_keep, get_note, list_notes, search_notes, update_note
 
 
 def resolve_account(account):
@@ -205,6 +205,35 @@ def get(root_flags, note_id):
     except Exception as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
+
+
+@main.command()
+@click.argument("note_id")
+@click.option("--title", help="Replace the title")
+@click.option("--text", help="Replace the body of a text note")
+@click.pass_obj
+def update(root_flags, note_id, title, text):
+    """Update an existing note."""
+    if title is None and text is None:
+        raise click.UsageError("provide --title or --text")
+    account = resolve_account(root_flags.account)
+    if not account:
+        raise click.ClickException("--account is required.")
+
+    try:
+        note = update_note(get_keep(account), note_id, title=title, text=text, dry_run=root_flags.dry_run)
+    except Exception as exc:
+        raise click.ClickException(str(exc)) from exc
+
+    result = {"id": note.id, "name": f"notes/{note.id}", "title": note.title if title is None else title}
+    if root_flags.dry_run:
+        result["dry_run"] = True
+    if root_flags.output_json:
+        click.echo(json.dumps(result, indent=2))
+    else:
+        for field in ("name", "title", "dry_run"):
+            if field in result:
+                click.echo(f"{field}\t{result[field]}")
 
 
 @main.command()
